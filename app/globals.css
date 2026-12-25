@@ -9,16 +9,17 @@
   --mint: #e3f4f0;
   --mint-bright: #79e1bc;
   --mint-ink: #14584c;
-  --ease: cubic-bezier(0.22, 0.8, 0.25, 1);
-  --duration-fast: 150ms;
-  --duration-normal: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --duration-fast: 180ms;
+  --duration-normal: 230ms;
   --surface: #f4f7ff;
   --background: #fff;
   --foreground: #10234b;
   --muted: #5c6c86;
   --border: #e1e7f0;
-  --font-body: var(--font-jakarta, Arial), sans-serif;
-  --font-heading: var(--font-outfit, Arial), sans-serif;
+  --font-heading: var(--font-heading-face), sans-serif;
+  --font-body: var(--font-body-face), sans-serif;
   --radius: 14px;
   --shadow: 0 12px 40px #10234b0b;
 }
@@ -57,12 +58,14 @@ a:focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
+/* Los botones conservan su área de interacción; el movimiento se aplica
+   a sus elementos visuales en vez de desplazar el área de hover. */
 button {
   transition:
     background-color var(--duration-fast) var(--ease),
     color var(--duration-fast) var(--ease),
-    transform var(--duration-normal) var(--ease),
-    box-shadow var(--duration-normal) var(--ease);
+    box-shadow var(--duration-normal) var(--ease),
+    filter var(--duration-fast) var(--ease);
 }
 h1,
 h2,
@@ -162,7 +165,6 @@ h3 {
   border-radius: 10px;
   flex-shrink: 0;
 }
-.icon-button:hover,
 .icon-button.selected {
   background: var(--ice);
   color: var(--primary);
@@ -201,11 +203,10 @@ h3 {
   font-weight: 700;
   white-space: nowrap;
 }
-.navigation button:hover,
 .navigation button.active {
   color: var(--primary);
 }
-.navigation button.active::after {
+.navigation button::after {
   content: "";
   position: absolute;
   left: 0;
@@ -214,6 +215,13 @@ h3 {
   height: 3px;
   background: var(--primary);
   border-radius: 3px 3px 0 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--duration-normal) var(--ease);
+  pointer-events: none;
+}
+.navigation button.active::after {
+  transform: scaleX(1);
 }
 .main-content {
   padding-block: 28px 80px;
@@ -226,7 +234,7 @@ h3 {
   min-height: 375px;
   border-radius: var(--radius);
   overflow: hidden;
-  animation: appear 420ms var(--ease) backwards;
+  animation: appear 420ms var(--ease-enter) backwards;
 }
 .hero-content {
   padding: clamp(32px, 5vw, 70px);
@@ -237,11 +245,12 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--mint-bright);
+  color: var(--ice);
   font-weight: 700;
   margin-bottom: 15px;
   font-size: 13px;
 }
+
 .hero h1 {
   font-size: clamp(42px, 5.3vw, 76px);
   font-weight: 700;
@@ -249,7 +258,7 @@ h3 {
   line-height: 0.98;
 }
 .hero h1 span {
-  color: var(--mint-bright);
+  color: #91abff;
 }
 .hero-description {
   font-weight: 500;
@@ -275,9 +284,6 @@ h3 {
 .button-primary {
   background: var(--primary);
   color: white;
-}
-.button-primary:hover {
-  background: var(--primary-hover);
 }
 .hero-visual {
   background: linear-gradient(145deg, #3365ff 0%, #2354ff 70%, #1d43cc 100%);
@@ -419,9 +425,6 @@ h3 {
   white-space: nowrap;
   padding: 8px 0 8px 8px;
 }
-.text-button:hover {
-  color: var(--foreground);
-}
 .category-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -437,21 +440,17 @@ h3 {
   border-radius: 12px;
   text-align: left;
   position: relative;
-  animation: appear 360ms var(--ease) backwards;
-  box-shadow: 0 0 0 0 var(--primary);
+  animation: appear 420ms var(--ease-enter) both;
+  isolation: isolate;
 }
 .category-card:nth-child(2) {
-  animation-delay: 0.06s;
+  animation-delay: 45ms;
 }
 .category-card:nth-child(3) {
-  animation-delay: 0.12s;
+  animation-delay: 90ms;
 }
 .category-card:nth-child(4) {
-  animation-delay: 0.18s;
-}
-.category-card.category-active {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
+  animation-delay: 135ms;
 }
 .category-card div {
   display: flex;
@@ -478,6 +477,55 @@ h3 {
   background: var(--secondary);
   color: #fff;
 }
+
+/* Superficie visual independiente de la zona interactiva.
+   Así la tarjeta puede elevarse sin perder el hover en sus bordes. */
+.category-card {
+  --category-fill: var(--surface);
+  background: transparent;
+}
+.category-card.tone-cobalt {
+  --category-fill: var(--primary);
+  background: transparent;
+}
+.category-card.tone-ice {
+  --category-fill: #e0e9ff;
+  background: transparent;
+}
+.category-card.tone-mint {
+  --category-fill: var(--mint);
+  background: transparent;
+}
+.category-card.tone-green {
+  --category-fill: var(--secondary);
+  background: transparent;
+}
+.category-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--category-fill);
+  pointer-events: none;
+  transition:
+    transform var(--duration-normal) var(--ease),
+    box-shadow var(--duration-normal) var(--ease);
+}
+.category-card.category-active::before {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.category-card > svg,
+.category-card > div,
+.category-card > div svg,
+.button svg,
+.text-button svg,
+.heart-button svg,
+.add-button svg {
+  transition: transform var(--duration-normal) var(--ease);
+  pointer-events: none;
+}
 .catalog-section {
   scroll-margin-top: 25px;
 }
@@ -488,7 +536,7 @@ h3 {
 }
 .product-card {
   min-width: 0;
-  animation: appear 300ms var(--ease) backwards;
+  animation: appear 420ms var(--ease-enter) both;
 }
 .product-visual {
   aspect-ratio: 1.18;
@@ -497,6 +545,7 @@ h3 {
   display: grid;
   place-items: center;
   position: relative;
+  transition: box-shadow var(--duration-normal) var(--ease);
 }
 .product-visual.tone-cobalt {
   background: #e7edff;
@@ -510,13 +559,18 @@ h3 {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s;
+  display: block;
+  pointer-events: none;
+  transition: transform 400ms var(--ease);
 }
 .product-placeholder {
   display: grid;
   place-items: center;
   opacity: 0.75;
-  transition: transform 0.3s;
+  pointer-events: none;
+  transition:
+    transform 400ms var(--ease),
+    opacity var(--duration-normal) var(--ease);
 }
 .heart-button {
   position: absolute;
@@ -531,7 +585,6 @@ h3 {
   border-radius: 50%;
   box-shadow: 0 3px 10px #10234b0d;
 }
-.heart-button:hover,
 .heart-button.is-favorite {
   color: var(--primary);
 }
@@ -751,9 +804,6 @@ h3 {
   display: grid;
   place-items: center;
 }
-.quantity button:hover {
-  background: var(--surface);
-}
 .cart-total {
   padding-top: 20px;
 }
@@ -794,14 +844,18 @@ h3 {
   opacity: 1;
   transform: translateY(0);
 }
+/* Igual que en el proyecto de referencia, translate y scale son
+   independientes de transform. La entrada no bloquea el hover. */
 @keyframes appear {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    translate: 0 12px;
+    scale: 0.985;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    translate: 0 0;
+    scale: 1;
   }
 }
 @keyframes float-in {
@@ -814,45 +868,95 @@ h3 {
     transform: rotate(-9deg);
   }
 }
-/* Animations leave transform free after entry, so hover never gets stuck. */
+/* Movimiento de entrada escalonado, como en Desk. */
 .product-card:nth-child(2) {
-  animation-delay: 40ms;
+  animation-delay: 45ms;
 }
 .product-card:nth-child(3) {
-  animation-delay: 80ms;
+  animation-delay: 90ms;
 }
 .product-card:nth-child(4) {
-  animation-delay: 120ms;
+  animation-delay: 135ms;
 }
+
+/* Hover de escritorio: movimiento visual, área interactiva estable. */
 @media (hover: hover) and (pointer: fine) {
-  .button:hover {
-    transform: translateY(-2px);
+  .icon-button:hover {
+    background-color: var(--ice);
+    color: var(--primary);
+  }
+  .cart-button:hover,
+  .navigation button:hover {
+    color: var(--primary);
+  }
+  .button-primary:hover {
+    background-color: var(--primary-hover);
+    box-shadow: 0 6px 16px #2354ff2e;
   }
   .button-light:hover {
-    background: #a0edcf;
+    background-color: #a0edcf;
+    box-shadow: 0 6px 16px #10234b24;
   }
-  .category-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow);
+  .button:hover svg,
+  .text-button:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .text-button:hover {
+    color: var(--foreground);
+  }
+  .category-card:hover::before {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px #10234b24;
+  }
+  .category-card:hover > svg,
+  .category-card:hover > div {
+    transform: translateY(-4px);
+  }
+  .category-card:hover > div svg {
+    transform: translate(2px, -2px);
+  }
+  .product-card:hover .product-visual {
+    box-shadow: 0 10px 24px #10234b1a;
   }
   .product-card:hover .product-visual img {
-    transform: scale(1.035);
-  }
-  .product-card:hover .product-placeholder {
     transform: scale(1.045);
   }
+  .product-card:hover .product-placeholder {
+    transform: scale(1.06);
+    opacity: 0.95;
+  }
+  .heart-button:hover {
+    color: var(--primary);
+    background-color: var(--surface);
+  }
+  .heart-button:hover svg,
+  .add-button:hover svg {
+    transform: scale(1.07);
+  }
   .add-button:hover {
-    background: var(--secondary);
+    background-color: var(--secondary);
     color: #fff;
-    transform: translateY(-1px);
+  }
+  .quantity button:hover {
+    background-color: var(--surface);
   }
 }
+
+/* Presión: feedback sin cambiar los límites del botón. */
 .button:active,
 .add-button:active,
 .heart-button:active,
-.category-card:active {
-  transform: scale(0.98);
+.icon-button:active,
+.cart-button:active,
+.quantity button:active {
+  filter: brightness(0.94);
 }
+.category-card:active::before,
+.category-card:active > svg,
+.category-card:active > div {
+  transform: translateY(0);
+}
+
 @media (max-width: 900px) {
   .container {
     width: min(100% - 40px, 1320px);
@@ -1048,4 +1152,35 @@ h3 {
     animation: none !important;
     transition: none !important;
   }
+  .category-card::before,
+  .category-card > svg,
+  .category-card > div,
+  .category-card > div svg,
+  .product-visual img,
+  .product-placeholder,
+  .button svg,
+  .text-button svg,
+  .heart-button svg,
+  .add-button svg {
+    transform: none !important;
+  }
+}
+
+/* Botón principal del hero */
+.hero .button-light {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Hover */
+@media (hover: hover) and (pointer: fine) {
+  .hero .button-light:hover {
+    background: var(--blue);
+    box-shadow: 0 6px 20px #2354ff40;
+  }
+}
+
+/* Al presionar */
+.hero .button-light:active {
+  background: var(--primary-hover);
 }

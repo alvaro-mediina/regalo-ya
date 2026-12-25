@@ -13,7 +13,7 @@ export default function Footer() {
           </span>
         </div>
         <p>Regalos para cada ocasión.</p>
-        <small>© {new Date().getFullYear()} RegaloYa</small>
+        <small>© 2026 RegaloYa</small>
       </div>
     </footer>
   );
